@@ -28,10 +28,9 @@ consult/
 | Target | Model Family | Method | Auto-trigger |
 |--------|-------------|--------|--------------|
 | agy | Google (Gemini) | Antigravity CLI | Yes |
-| kimi | Moonshot (K3) | Kimi Code CLI | Yes |
 | opus | Anthropic (Opus 5) | Agent fork / CLI | No |
 | fable | Anthropic (Fable 5) | Agent fork / CLI | No |
-| codex | OpenAI (Codex) | Codex CLI | No |
+| codex | OpenAI (GPT-6.2 Astra) | Codex CLI | Yes |
 
 ---
 
@@ -39,7 +38,7 @@ consult/
 
 | Command | Purpose |
 |---------|---------|
-| `/consult:ask` | Consult another model (default: agy + kimi) |
+| `/consult:ask` | Consult another model (default: agy + codex) |
 | `/consult:ask <target>` | Consult specific target |
 
 ---

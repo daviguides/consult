@@ -18,14 +18,13 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/daviguides/consult/main/
 
 | Target | Model | Method | Trigger |
 |--------|-------|--------|---------|
-| `agy` | Gemini 3.5 Flash (Google) | Antigravity CLI | Auto |
-| `kimi` | K3 (Moonshot AI) | Kimi Code CLI | Auto |
+| `agy` | Gemini 4 Carbon (Google) | Antigravity CLI | Auto |
 | `opus` | Claude Opus 5 (Anthropic) | Agent fork / Claude CLI | Explicit |
 | `fable` | Claude Fable 5 (Anthropic) | Agent fork / Claude CLI | Explicit |
-| `codex` | Codex (OpenAI) | Codex CLI | Explicit |
+| `codex` | GPT-6.2 Astra (OpenAI) | Codex CLI | Auto |
 | `all` | All of the above | Parallel fan-out | Explicit |
 
-### Auto-trigger pair: agy + kimi
+### Auto-trigger pair: agy + codex
 
 These two are launched proactively by the model when consultation triggers fire:
 
@@ -36,17 +35,16 @@ These two are launched proactively by the model when consultation triggers fire:
 
 **Why these two?** Different model families from the base (Opus 4.6). Different training = different blind spots = higher value as second opinions. Proven in real sessions.
 
-### Explicit targets: opus, fable, codex, all
+### Explicit targets: opus, fable, all
 
-Activated only by user phrase ("ask opus", "pergunte ao fable", "consult codex", etc.). Same-family models (opus/fable) share blind spots with the base; their value is narrower but real for specific use cases.
+Activated only by user phrase ("ask opus", "pergunte ao fable", "consult fable", etc.). Same-family models (opus/fable) share blind spots with the base; their value is narrower but real for specific use cases.
 
 ## Usage
 
 ```bash
-/consult:ask              # Default: agy + kimi
+/consult:ask              # Default: agy + codex
 /consult:ask opus         # Consult Opus 5
 /consult:ask fable        # Consult Fable 5
-/consult:ask kimi         # Consult Kimi K3
 /consult:ask agy          # Consult Gemini via agy
 /consult:ask codex        # Consult OpenAI Codex
 /consult:ask all          # Parallel fan-out to all targets
@@ -65,7 +63,7 @@ Every consultation enforces:
 
 | Need | Best target | Why |
 |------|------------|-----|
-| Blind spot check (different family) | agy + kimi | Different training, proven value |
+| Blind spot check (different family) | agy + codex | Different training, proven value |
 | Constrained decoding questions | agy | Gemini-native knowledge |
 | Adversarial code review | opus | Strong output verification |
 | Agentic architecture for Claude systems | opus | Understands Claude from inside |

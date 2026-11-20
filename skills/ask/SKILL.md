@@ -3,27 +3,25 @@ name: ask
 description: |
   Consult another model or CLI harness for a second opinion.
   Spawns a consultant agent with the role-clause safety contract,
-  inheriting session context (fork) or via external CLI (agy/kimi).
+  inheriting session context (fork) or via external CLI (agy/codex).
 
-  Supported targets: opus, fable, kimi, agy, codex, all.
+  Supported targets: opus, fable, agy, codex, all.
   - opus: Always via Claude CLI (`claude -p --model claude-opus-5-5`). Agent tool `model: "opus"` resolves to session default, not Opus 5.5.
   - fable: Native subagent inside Claude Code (`model: "fable"`) when supported; Claude CLI (`claude -p --model claude-fable-5-1`) elsewhere.
-  - kimi: Kimi Code CLI (`kimi -p` with `-m kimi-code/k3`).
-  - agy: Antigravity CLI (`agy --print-timeout 1h -p` with `--model gemini-3.8-flash-high`). Always use model slug, never display name. Omit `--effort` flag if no value (empty string = silent failure). Omit `--sandbox` when writing files.
-  - codex: OpenAI Codex CLI (`codex exec --model gpt-6-astra -c 'model_reasoning_effort="low"'`). Requires codex CLI installed.
+  - agy: Antigravity CLI (`agy --print-timeout 1h -p` with `--model gemini-4-carbon-high`). Always use model slug, never display name. Omit `--effort` flag if no value (empty string = silent failure). Omit `--sandbox` when writing files.
+  - codex: OpenAI Codex CLI (`codex exec --model gpt-6.2-astra -c 'model_reasoning_effort="low"'`). Requires codex CLI installed.
   - all: parallel fan-out to every available target.
 
-  AUTOMATIC TRIGGERS (proactive, model decides -- agy + kimi only):
+  AUTOMATIC TRIGGERS (proactive, model decides -- agy + codex only):
   - After first evidence-backed refutation of a design
   - Ambiguous decision with no quick local evidence
   - Integration question about external model/API behavior
   - During EXPLORING/PLANNING/DESIGN: once first perspective is clear,
     second opinion is almost always positive (don't wait for failure)
 
-  EXPLICIT TRIGGERS (user phrase required -- opus, fable, codex):
+  EXPLICIT TRIGGERS (user phrase required -- opus, fable):
   - "ask opus", "pergunte ao opus", "consult opus"
   - "ask fable", "pergunte ao fable", "consult fable"
-  - "ask codex", "pergunte ao codex", "consult codex"
   - "ask all", "second opinion from all", "consult all"
 
   DO NOT auto-trigger:
@@ -32,16 +30,17 @@ description: |
   - On mechanical/obvious tasks
 
   TARGET SELECTION:
-  - agy + kimi: default pair for auto-triggers (different model families,
+  - agy + codex: default pair for auto-triggers (different model families,
     proven session value). Both launched on every proactive trigger.
   - opus: explicit user request only. Best for adversarial code review,
     agentic architecture decisions, output verification.
   - fable: explicit user request only. Best for design of long-horizon
     agent systems, prompt engineering for Claude, creative reframing.
-  - codex: explicit user request only. Different model family (OpenAI),
-    valuable for OpenAI ecosystem questions and diverse blind spots.
+  - codex: second voice of the auto-trigger pair. Different model family
+    (OpenAI), valuable for OpenAI ecosystem questions and diverse blind
+    spots.
   - all: explicit user request only.
-argument-hint: opus|fable|kimi|agy|codex|all
+argument-hint: opus|fable|agy|codex|all
 ---
 
 # Consult: Second-Opinion Protocol
@@ -56,12 +55,11 @@ Parse $ARGUMENTS to determine which consultant(s) to use:
 |----------|--------|--------|
 | `opus` | Claude Opus 5.5 (`claude-opus-5-5`) | Always CLI: `claude -p --model claude-opus-5-5` |
 | `fable` | Claude Fable 5.1 (`claude-fable-5-1`) | Claude Code native subagent (`model: "fable"`); CLI fallback: `claude -p --model claude-fable-5-1` |
-| `kimi` | Kimi K3 (Moonshot) | CLI: `kimi -p ... -m kimi-code/k3` |
-| `agy` | Gemini 3.8 Flash | CLI: `agy --print-timeout 1h -p ... --model gemini-3.8-flash-high` |
-| `codex` | OpenAI Codex | CLI: `codex exec --model gpt-6-astra -c 'model_reasoning_effort="low"' ...` (requires codex CLI) |
+| `agy` | Gemini 4 Carbon (High) | CLI: `agy --print-timeout 1h -p ... --model gemini-4-carbon-high` |
+| `codex` | GPT-6.2 Astra (OpenAI Codex) | CLI: `codex exec --model gpt-6.2-astra -c 'model_reasoning_effort="low"' ...` (requires codex CLI) |
 | `all` | All of the above | Parallel fan-out |
 
-If no argument, default to agy + kimi (the auto-trigger pair).
+If no argument, default to agy + codex (the auto-trigger pair).
 
 ## Step 2: Build the Consultation Prompt
 
@@ -172,9 +170,6 @@ tree:
   instead of `--tools ""`; still `--strict-mcp-config`.
 - **fable** (native Agent): the prompt names the repo path; the agent has
   Read/Grep/Glob by default.
-- **kimi**: has no read-only sandbox flag. Keep cwd outside the repo and
-  inline the listed files' contents into its copy of the brief, or skip kimi
-  for that consultation and say so.
 
 Step 4 (`git status`) stays mandatory either way.
 
@@ -199,7 +194,7 @@ goes to a file you control. Monitor gives you the completion notification.
 
 #### The correct pattern
 
-All CLI harness calls (agy, kimi, codex, claude) MUST use `nohup`:
+All CLI harness calls (agy, codex, claude) MUST use `nohup`:
 
 ```bash
 # 1. Launch with nohup — NO timeout, survives session end
@@ -230,13 +225,13 @@ specifies a custom directory, write there instead (e.g.
 ```
 ❌ WRONG — killed after 2 min, truncated output, exit 144:
 Bash({
-  command: "kimi -p '...' -m kimi-code/k3",
+  command: "codex exec --model gpt-6.2-astra '...'",
   run_in_background: true,
   timeout: 600000
 })
 
 ✅ CORRECT — no timeout, survives session, output to file:
-Bash({ command: "nohup kimi -p '...' -m kimi-code/k3 > /tmp/consult-report-kimi.md 2>&1 & echo $!" })
+Bash({ command: "nohup codex exec --model gpt-6.2-astra '...' > /tmp/consult-report-codex.md 2>&1 & echo $!" })
 Monitor({ command: "while kill -0 <PID> ...", timeout_ms: 3600000 })
 ```
 
@@ -252,7 +247,6 @@ Each harness behaves differently in headless (`-p` / `exec`) mode:
 | **agy** | `--print-timeout` CLI flag | 5m | Yes (Go duration: `5m`, `1h`) | `--print-timeout 1h` |
 | **claude** | None | Unlimited | N/A | None |
 | **codex** | None documented | Unlimited | N/A | None |
-| **kimi** | `print_wait_ceiling_s` in config | ~24.8 days | Yes (config.toml) | None (default is fine) |
 
 Only **agy** needs an explicit timeout flag. The others run until completion.
 agy docs: https://antigravity.google/docs/cli/headless
@@ -307,29 +301,18 @@ echo $!
 Same CLI safety rules as opus above. If the account or CLI rejects the requested
 model, report that target as unavailable instead of substituting another model.
 
-### For kimi (CLI only)
-
-```bash
-nohup kimi -p "<built prompt>" -m kimi-code/k3 \
-  > /tmp/consult-report-kimi.md 2>&1 &
-echo $!
-```
-
-Safety: run with cwd OUTSIDE the project repo. Do NOT pass `--add-dir`.
-Do NOT use `-y`/`--yolo` or `--auto`.
-
 ### For agy (CLI only)
 
 ```bash
 # Analysis/opinion (default — read-only, sandboxed):
 nohup agy --print-timeout 1h --sandbox --dangerously-skip-permissions \
-  --model gemini-3.8-flash-high --effort low -p "<built prompt>" \
+  --model gemini-4-carbon-high --effort low -p "<built prompt>" \
   > /tmp/consult-report-agy.md 2>&1 &
 echo $!
 
 # File deliverables (HTML, mockups, landing pages — needs write access):
 nohup agy --print-timeout 1h --dangerously-skip-permissions \
-  --model gemini-3.8-flash-high --effort high -p "<built prompt>" \
+  --model gemini-4-carbon-high --effort high -p "<built prompt>" \
   > /tmp/consult-report-agy.md 2>&1 &
 echo $!
 ```
@@ -338,14 +321,14 @@ echo $!
 
 | Flag | Purpose | Values | Notes |
 |------|---------|--------|-------|
-| `--model` | Model slug (use `agy models` to list) | `gemini-3.8-flash-high`, etc. | Always use slug, never display name |
+| `--model` | Model slug (use `agy models` to list) | `gemini-4-carbon-high`, etc. | Always use slug, never display name |
 | `--effort` | Agent reasoning effort | `low` / `medium` / `high` | **Omit flag entirely if no value** — empty string causes silent failure |
 | `--print-timeout` | Headless timeout before kill | Go duration: `1h`, `30m` | Default 5m is too short for HTML generation |
 | `--sandbox` | Restrict terminal writes | (flag, no value) | Use for analysis; **omit for file deliverables** (blocks writes) |
 | `--dangerously-skip-permissions` | Auto-approve tool permissions | (flag, no value) | Required in headless mode to prevent interactive prompts |
 
 **Model slug vs display name:** `agy models` shows both columns. Use the slug
-(`gemini-3.8-flash-high`) not the display name (`Gemini 3.8 Flash (High)`) —
+(`gemini-4-carbon-high`) not the display name (`Gemini 4 Carbon (High)`) —
 display names have spaces that break shell quoting and may not be accepted by
 the CLI. Always quote-free slugs.
 
@@ -371,13 +354,13 @@ project repo when possible.
 
 ```bash
 # Analysis/opinion (default):
-nohup codex exec --model gpt-6-astra -c 'model_reasoning_effort="low"' \
+nohup codex exec --model gpt-6.2-astra -c 'model_reasoning_effort="low"' \
   --sandbox read-only --skip-git-repo-check "<built prompt>" \
   > /tmp/consult-report-codex.md 2>&1 &
 echo $!
 
 # File deliverables (HTML, mockups, landing pages):
-nohup codex exec --model gpt-6-astra -c 'model_reasoning_effort="high"' \
+nohup codex exec --model gpt-6.2-astra -c 'model_reasoning_effort="high"' \
   --sandbox read-only --skip-git-repo-check "<built prompt>" \
   > /tmp/consult-report-codex.md 2>&1 &
 echo $!
@@ -425,7 +408,7 @@ consultant is also instructed to write structured findings to the same path.
 Read the report file as the **primary** source of results.
 
 ```bash
-cat /tmp/consult-report-agy.md   # or -kimi, -opus, -fable, -codex
+cat /tmp/consult-report-agy.md   # or -opus, -fable, -codex
 ```
 
 **Custom output directory**: if the user specified a directory (e.g.
@@ -474,13 +457,14 @@ If any target fails (service error, timeout, rate limit):
 
 ## Model Selection Guide
 
-### Auto-trigger pair (agy + kimi)
+### Auto-trigger pair (agy + codex)
 
 | Need | Target | Why |
 |------|--------|-----|
-| Blind spot check (different family) | agy + kimi | Different training, different biases, proven session value |
+| Blind spot check (different family) | agy + codex | Different training, different biases, proven session value |
 | Constrained decoding / external model behavior | agy | Gemini-native knowledge |
-| Quick factual check | kimi or agy | Faster, cheaper than Claude models |
+| OpenAI ecosystem / API behavior questions | codex | Native OpenAI knowledge, different family |
+| Quick factual check | codex or agy | Faster, cheaper than Claude models |
 
 ### Explicit request only (opus + fable)
 
@@ -491,15 +475,13 @@ If any target fails (service error, timeout, rate limit):
 | Design of long-horizon / multi-day agent systems | fable | Fable 5.1 -- purpose-built for sustained autonomous execution |
 | Prompt engineering for Claude | fable | Fable 5.1 -- creative+analytical blend, better phrasings |
 | Problem reframing / naming abstractions | fable | Fable 5.1 -- lateral thinking + analytical together |
-| OpenAI ecosystem / API behavior questions | codex | Native OpenAI knowledge, different family |
 | Maximum coverage | all | Parallel diverse perspectives |
 
 ### Why this split
 
-agy (Gemini) and kimi (K3/Moonshot) are **different model families** from the
+agy (Gemini) and codex (GPT/OpenAI) are **different model families** from the
 base session model. Different training = different blind spots = higher value as
-second opinions. Proven in real sessions: agy caught scope-escape bugs,
-kimi caught planner.txt blind spot.
+second opinions. Proven in real sessions: agy caught scope-escape bugs.
 
 Opus 5.5 and Fable 5.1 are **same family** as the base. Shared training means
 shared blind spots on systematic biases. Their value is narrower: Opus 5.5

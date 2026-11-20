@@ -295,7 +295,7 @@ print_next_steps() {
   box_empty
   box_heading "Next Steps"
   box_text "1. Use /consult:ask to consult another model"
-  box_text "2. Targets: agy, kimi, opus, fable, codex, all"
+  box_text "2. Targets: agy, codex, opus, fable, all"
   box_text "3. Docs: https://github.com/daviguides/consult"
   box_empty
 }
